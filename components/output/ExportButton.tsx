@@ -1,5 +1,6 @@
 "use client"
 
+import { usePostmortemStore } from '@/store/postmortem'
 import { Download } from "lucide-react"
 import { structuredToMarkdown } from "@/lib/utils"
 import type { PostmortemStructured, IncidentInput } from "@/lib/types"
@@ -10,11 +11,13 @@ interface Props {
 }
 
 export default function ExportButton({ structured, incident }: Props) {
+  const notesOnly = usePostmortemStore(state => state.notesOnly)
   function handleExport() {
     const header = [
       `# Postmortem: ${incident.service} — ${incident.severity}`,
-      `**Detected:** ${incident.detectedAt} | **Resolved:** ${incident.resolvedAt} | **Duration:** ${incident.duration}`,
-      "",
+      `**Detected:** ${incident.detectedAt} | **Resolved:** ${incident.resolvedAt} | **Duration:** ${structured.impact.duration}`,
+      notesOnly ? '> Notes draft · confirm impact and cause before sharing.' : '> AI-assisted draft · verify against source evidence.',
+      '', '',
     ].join("\n")
 
     const body = structuredToMarkdown(structured)
@@ -24,7 +27,8 @@ export default function ExportButton({ structured, incident }: Props) {
     const url = URL.createObjectURL(blob)
     const a = document.createElement("a")
     a.href = url
-    a.download = `postmortem-${incident.service}-${new Date().toISOString().slice(0, 10)}.md`
+    const service = incident.service.replace(/[^a-zA-Z0-9._-]+/g, '-').slice(0, 70)
+    a.download = `postmortem-${service}-${new Date().toISOString().slice(0, 10)}.md`
     a.click()
     URL.revokeObjectURL(url)
   }
