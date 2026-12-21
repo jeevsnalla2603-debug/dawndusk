@@ -35,6 +35,8 @@ export default function ActionItemsEditor({ items, onChange }: Props) {
                   }`}
                 >
                   <button
+                    aria-label={'Complete ' + item.description}
+                    aria-pressed={item.completed}
                     onClick={() => toggle(globalIdx)}
                     className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded border transition-colors ${
                       item.completed
@@ -59,7 +61,7 @@ export default function ActionItemsEditor({ items, onChange }: Props) {
                     )}
                   </button>
 
-                  <div className="flex-1 min-w-0 space-y-1">
+                  <div className="w-full flex-1 min-w-0 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span
                         className={`text-xs font-mono font-medium px-1.5 py-0.5 rounded ${priorityColor(
@@ -68,15 +70,13 @@ export default function ActionItemsEditor({ items, onChange }: Props) {
                       >
                         {item.priority}
                       </span>
-                      <span
-                        className={`text-sm leading-snug ${
-                          item.completed ? "line-through text-[#6b6b80]" : "text-[#e4e4f0]"
-                        }`}
-                      >
-                        {item.description}
-                      </span>
+                      <input aria-label={'Action ' + (globalIdx + 1)} value={item.description} placeholder="Describe the follow-up" className="w-full min-w-0 text-sm rounded bg-transparent focus:bg-black/20 px-1 py-1"
+                        onChange={event => onChange(items.map((row, idx) => idx === globalIdx ? { ...row, description: event.target.value } : row))} />
                     </div>
-                    <p className="text-xs text-[#6b6b80]">Owner: {item.owner}</p>
+                    <label className="flex gap-2 items-center text-xs text-zinc-300 mt-2">Owner
+                      <input aria-label={'Owner for ' + item.description} className="w-full min-w-0 max-w-64 bg-black/20 rounded border border-white/15 px-2 py-1.5 text-zinc-100" value={item.owner}
+                        onChange={event => onChange(items.map((row, idx) => idx === globalIdx ? { ...row, owner: event.target.value } : row))} />
+                    </label>
                   </div>
                 </div>
               )
@@ -84,6 +84,7 @@ export default function ActionItemsEditor({ items, onChange }: Props) {
           </div>
         )
       })}
+      <button type="button" className="mt-3 text-sm text-violet-300 underline" onClick={() => onChange([...items, { description: '', priority: 'P1', owner: 'Unassigned', completed: false }])}>Add action</button>
     </div>
   )
 }
