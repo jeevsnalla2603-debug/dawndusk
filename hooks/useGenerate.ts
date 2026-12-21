@@ -32,10 +32,11 @@ export function useGenerate() {
         body: JSON.stringify({ incident }),
       })
 
-      if (!streamRes.ok) throw new Error(`Generate failed: ${streamRes.status}`)
+      if (!streamRes.ok) throw new Error(streamRes.status === 400 ? 'Check the service, severity and timeline, and keep the incident under 100,000 characters.' : 'Generation failed. Please retry.')
 
       if (streamRes.headers.get("X-Draft-Mode") === "notes") {
         const draft: PostmortemStructured = await streamRes.json()
+        usePostmortemStore.setState({ notesOnly: true })
         setStructured(draft)
         setRawMarkdown(structuredToMarkdown(draft))
         setPhase("ready")
@@ -72,6 +73,7 @@ export function useGenerate() {
       if (!parseRes.ok) throw new Error(`Parse failed: ${parseRes.status}`)
 
       const structured: PostmortemStructured = await parseRes.json()
+      usePostmortemStore.setState({ notesOnly: false })
       setStructured(structured)
       setPhase("ready")
     } catch (err) {
