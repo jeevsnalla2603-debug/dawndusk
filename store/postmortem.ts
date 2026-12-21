@@ -9,6 +9,7 @@ import type {
 } from "@/lib/types"
 
 interface PostmortemStore {
+  notesOnly: boolean
   // Incident input
   incident: IncidentInput | null
   setIncident: (incident: IncidentInput) => void
@@ -38,6 +39,7 @@ interface PostmortemStore {
 }
 
 const initialState = {
+  notesOnly: false,
   incident: null,
   phase: "idle" as GenerationPhase,
   streamingText: "",
@@ -49,7 +51,7 @@ const initialState = {
 export const usePostmortemStore = create<PostmortemStore>((set) => ({
   ...initialState,
 
-  setIncident: (incident) => set({ incident }),
+  setIncident: (incident) => set({ ...initialState, incident }),
   setPhase: (phase) => set({ phase }),
 
   appendStreamingText: (chunk) =>
@@ -69,6 +71,7 @@ export const usePostmortemStore = create<PostmortemStore>((set) => ({
   appendToSection: (section, text) =>
     set((s) => {
       if (!s.structured) return {}
+      if (section === 'timeline' || section === 'actionItems' || section === 'impact') return {}
       const current = s.structured[section]
       let updated: unknown
 
