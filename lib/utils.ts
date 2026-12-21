@@ -5,6 +5,7 @@ export function formatDuration(detectedAt: string, resolvedAt: string): string {
     const start = new Date(detectedAt)
     const end = new Date(resolvedAt)
     const diffMs = end.getTime() - start.getTime()
+    if (!Number.isFinite(diffMs) || diffMs < 0) return "unknown"
     const hours = Math.floor(diffMs / 3600000)
     const minutes = Math.floor((diffMs % 3600000) / 60000)
     return `${hours}h ${minutes}m`
