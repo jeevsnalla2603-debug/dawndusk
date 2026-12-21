@@ -44,13 +44,13 @@ export default function PostmortemEditor() {
             </span>
             <h1 className="text-xl font-bold text-[#e4e4f0]">{incident.service}</h1>
           </div>
-          <p className="text-sm text-[#6b6b80]">
+          <p className="text-sm text-[#a1a1b3]">
             {incident.detectedAt} → {incident.resolvedAt}
-            {incident.duration && (
+            {structured.impact.duration && (
               <span className="text-[#e4e4f0]/40 mx-2">·</span>
             )}
             {incident.duration && (
-              <span className="text-[#e4e4f0]/70">{incident.duration}</span>
+              <span className="text-[#e4e4f0]/70">{structured.impact.duration}</span>
             )}
           </p>
         </div>
@@ -113,7 +113,7 @@ export default function PostmortemEditor() {
             ["Business impact", structured.impact.business],
           ].map(([label, value]) => (
             <div key={label} className="grid grid-cols-[120px_1fr] gap-4">
-              <dt className="text-xs text-[#6b6b80] font-medium pt-0.5">{label}</dt>
+              <dt className="text-xs text-[#a1a1b3] font-medium pt-0.5">{label}</dt>
               <dd className="text-sm text-[#e4e4f0] leading-relaxed">{value}</dd>
             </div>
           ))}
@@ -121,9 +121,10 @@ export default function PostmortemEditor() {
       </SectionBlock>
 
       {/* Contributing Factors */}
-      <SectionBlock title="Contributing Factors">
+      <SectionBlock title="Contributing Factors" editableText={structured.contributingFactors.join('\n')} onSave={value => updateSection('contributingFactors', value.split('\n').map(item => item.trim()).filter(Boolean))}>
         <ol className="space-y-3 list-none">
-          {(structured.contributingFactors as string[]).map((factor, i) => (
+          {structured.contributingFactors.length === 0 && <li className="text-sm text-zinc-400">Add a verified observation with Edit, one entry per line.</li>}
+            {(structured.contributingFactors as string[]).map((factor, i) => (
             <li key={i} className="flex gap-3">
               <span className="text-xs font-mono text-[#7c6af7] mt-0.5 shrink-0 w-5 text-right">
                 {i + 1}.
@@ -136,8 +137,9 @@ export default function PostmortemEditor() {
 
       {/* What Went Well / Didn't */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-        <SectionBlock title="What Went Well">
+        <SectionBlock title="What Went Well" editableText={structured.wentWell.join('\n')} onSave={value => updateSection('wentWell', value.split('\n').map(item => item.trim()).filter(Boolean))}>
           <ul className="space-y-2.5">
+            {structured.wentWell.length === 0 && <li className="text-sm text-zinc-400">Add a verified observation with Edit, one entry per line.</li>}
             {(structured.wentWell as string[]).map((item, i) => (
               <li key={i} className="flex gap-2.5">
                 <span className="text-emerald-500 mt-0.5 shrink-0">✓</span>
@@ -147,8 +149,9 @@ export default function PostmortemEditor() {
           </ul>
         </SectionBlock>
 
-        <SectionBlock title="What Didn't Go Well">
+        <SectionBlock title="What Didn't Go Well" editableText={structured.didntGoWell.join('\n')} onSave={value => updateSection('didntGoWell', value.split('\n').map(item => item.trim()).filter(Boolean))}>
           <ul className="space-y-2.5">
+            {structured.didntGoWell.length === 0 && <li className="text-sm text-zinc-400">Add a verified observation with Edit, one entry per line.</li>}
             {(structured.didntGoWell as string[]).map((item, i) => (
               <li key={i} className="flex gap-2.5">
                 <span className="text-red-400 mt-0.5 shrink-0">✗</span>
